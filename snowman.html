@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minglab so'z bilan "Men seni sevaman"</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Fira+Code:wght@400;600&display=swap">
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050208;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Yuqori navigatsiya */
+        .top-nav {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-btn.active {
+            background: rgba(255, 42, 133, 0.25);
+            border-color: #ff2a85;
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 42, 133, 0.5);
+        }
+
+        /* Markaziy matn (Tillar va yakuniy so'z) */
+        .center-overlay {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+            margin-top: -120px;
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease;
+        }
+
+        .lang-phrase {
+            font-size: 36px;
+            font-weight: 600;
+            text-shadow: 0 0 20px rgba(255, 105, 180, 0.9), 0 2px 10px rgba(0,0,0,0.8);
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .lang-name {
+            font-size: 14px;
+            color: #ff99c8;
+            font-weight: 400;
+        }
+
+        .lang-pronounce {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.75);
+            font-family: 'Fira Code', monospace;
+            margin-top: 2px;
+        }
+
+        .final-quote {
+            font-size: 20px;
+            font-weight: 400;
+            max-width: 340px;
+            line-height: 1.5;
+            text-shadow: 0 0 15px rgba(255, 42, 133, 0.8);
+            padding: 0 15px;
+        }
+
+        /* Pastki panel */
+        .bottom-ui {
+            position: relative;
+            z-index: 10;
+            padding: 15px 20px 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: linear-gradient(to top, rgba(5, 2, 8, 0.95) 40%, transparent);
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        .stat-box .num {
+            font-size: 20px;
+            font-weight: 600;
+            font-family: 'Fira Code', monospace;
+            color: #fff;
+        }
+
+        .stat-box .label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .main-title {
+            text-align: center;
+            margin: 5px 0;
+        }
+
+        .main-title h1 {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.3;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .main-title p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.65);
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        /* Terminal oynasi */
+        .terminal {
+            background: rgba(18, 14, 24, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-family: 'Fira Code', monospace;
+            font-size: 11.5px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .dot { width: 9px; height: 9px; border-radius: 50%; }
+        .dot.red { background: #ff5f56; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #27c93f; }
+        .term-title {
+            margin-left: auto;
+            margin-right: auto;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 10px;
+        }
+
+        .terminal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-height: 105px;
+            overflow-y: hidden;
+        }
+
+        .cmd-line { color: #e0e0e0; }
+        .cmd-line span { color: #ff5599; }
+        .log-line { color: #a89bb5; }
+        .log-line.highlight { color: #ff85b3; }
+        .cursor {
+            display: inline-block;
+            width: 7px;
+            height: 13px;
+            background: #ff5599;
+            vertical-align: middle;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+            .center-overlay { min-height: 118px; }
+        .lang-phrase { font-size: clamp(24px, 8vw, 36px); padding: 0 16px; }
+        @media (max-height: 640px) { .terminal-body { max-height: 48px; justify-content: flex-end; } .top-nav { padding: 10px; } }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="top-nav">
+        <button class="nav-btn active" onclick="setStage(0)">g'uncha</button>
+        <button class="nav-btn" onclick="setStage(1)">poya</button>
+        <button class="nav-btn" onclick="setStage(2)">gullash</button>
+        <button class="nav-btn" onclick="setStage(3)">o'qish</button>
+        <button class="nav-btn" onclick="setStage(4)">sevgi</button>
+    </div>
+
+    <div class="center-overlay" id="centerOverlay"></div>
+
+    <div class="bottom-ui">
+        <div class="stats-row">
+            <div class="stat-box">
+                <div class="num" id="wordCount">0</div>
+                <div class="label">so'z to'plandi</div>
+            </div>
+            <div class="stat-box">
+                <div class="num">64</div>
+                <div class="label">til</div>
+            </div>
+        </div>
+
+        <div class="main-title">
+            <h1>Minglab so'z bilan<br>“men seni sevaman”</h1>
+            <p>bitta lotus · faqat kod</p>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+                <div class="term-title">bash · lotus</div>
+            </div>
+            <div class="terminal-body" id="terminalBody">
+                <div class="cmd-line"><span>~/lotus $</span> npm run bloom</div>
+                <div class="log-line">&gt; 64 ta til yuklandi</div>
+            </div>
+        </div>
+    </div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let width, height;
+
+function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Tillar ro'yxati
+const languages = [
+    { text: "Men seni sevaman", lang: "O'zbekcha", pron: "[ men se-ni se-va-man ]" },
+    { text: "사랑해", lang: "Koreyscha", pron: "[ sa-rang-he ]" },
+    { text: "أحبك", lang: "Arabcha", pron: "[ u-hib-bu-ka ]" },
+    { text: "मैं तुमसे प्यार करता हूँ", lang: "Hindcha", pron: "[ men tum-se pyaar kar-taa huun ]" },
+    { text: "Je t'aime", lang: "Fransuzcha", pron: "[ jo tem ]" }
+];
+
+const bgPhrases = [
+    "Men seni sevaman", "I love you", "사랑해", "Je t'aime", "أحبك",
+    "Te amo", "Ich liebe dich", "Ti amo", "愛してる", "Я тебя люблю",
+    "Seni seviyorum", "Kocham Cię", "Ik hou van jou", "Σ'αγαπώ", "我爱你"
+];
+
+let stage = 0; // 0: g'uncha, 1: poya, 2: gullash, 3: o'qish, 4: sevgi
+let stageTime = 0;
+let wordCounter = 0;
+let langIndex = 0;
+let langTimer = 0;
+
+// Zarrachalar (Particles)
+const particles = [];
+const NUM_PARTICLES = 1400;
+
+// Gul barglarini yaratish parametrlari
+for (let i = 0; i < NUM_PARTICLES; i++) {
+    const layer = i % 4; // 0: ichki, 1: o'rta, 2: tashqi, 3: markaziy urug'
+    const petalCount = layer === 3 ? 1 : (6 + layer * 3);
+    const petalIndex = Math.floor(Math.random() * petalCount);
+    const u = Math.random(); // barg bo'ylab balandlik (0 dan 1 gacha)
+    const v = (Math.random() - 0.5) * 2; // barg kengligi (-1 dan 1 gacha)
+
+    particles.push({
+        x: (Math.random() - 0.5) * width * 1.5,
+        y: (Math.random() - 0.5) * height * 1.5,
+        z: (Math.random() - 0.5) * 500,
+        layer,
+        petalCount,
+        petalIndex,
+        u,
+        v,
+        word: bgPhrases[Math.floor(Math.random() * bgPhrases.length)],
+        size: Math.random() * 1.6 + 0.8,
+        speed: Math.random() * 0.04 + 0.03
+    });
+}
+
+// Suv barglari (Lily pads)
+const pads = [
+    { x: -130, y: 110, r: 65, angle: 0.4 },
+    { x: 140, y: 100, r: 75, angle: 2.5 },
+    { x: -70, y: 165, r: 85, angle: 5.1 },
+    { x: 95, y: 160, r: 70, angle: 3.8 }
+];
+
+// Terminal loglarini yangilash
+const terminalBody = document.getElementById('terminalBody');
+const navBtns = document.querySelectorAll('.nav-btn');
+
+// Qo'shimcha tillar
+languages.push(
+    { text: "I love you", lang: "Inglizcha", pron: "[ ay lav yu ]" },
+    { text: "Te amo", lang: "Ispancha", pron: "[ te a-mo ]" },
+    { text: "Ich liebe dich", lang: "Nemischa", pron: "[ ih li-be dih ]" },
+    { text: "Ti amo", lang: "Italyancha", pron: "[ ti a-mo ]" },
+    { text: "愛してる", lang: "Yaponcha", pron: "[ ay-shi-te-ru ]" },
+    { text: "Я тебя люблю", lang: "Ruscha", pron: "[ ya te-bya lyub-lyu ]" },
+    { text: "Seni seviyorum", lang: "Turkcha", pron: "[ se-ni se-vi-yo-rum ]" },
+    { text: "Kocham Cię", lang: "Polyakcha", pron: "[ ko-ham che ]" },
+    { text: "Ik hou van jou", lang: "Gollandcha", pron: "[ ik hau van yau ]" },
+    { text: "Σ'αγαπώ", lang: "Grekcha", pron: "[ sa-ga-po ]" },
+    { text: "我爱你", lang: "Xitoycha", pron: "[ vo ay ni ]" },
+    { text: "Мен сені сүйемін", lang: "Qozoqcha", pron: "[ men se-ni su-ye-min ]" },
+    { text: "Мен сени сүйөм", lang: "Qirg'izcha", pron: "[ men se-ni su-yom ]" },
+    { text: "Ман туро дӯст медорам", lang: "Tojikcha", pron: "[ man tu-ro do'st me-do-ram ]" },
+    { text: "Eu te amo", lang: "Portugalcha", pron: "[ eu chi a-mu ]" },
+    { text: "Jag älskar dig", lang: "Shvedcha", pron: "[ ya el-skar dey ]" }
+);
+languages.push(...[{"lang": "Ozarbayjoncha", "text": "Mən səni sevirəm", "pron": ""}, {"lang": "Turkmancha", "text": "Men seni söýýärin", "pron": ""}, {"lang": "Tatarcha", "text": "Мин сине яратам", "pron": ""}, {"lang": "Boshqirdcha", "text": "Мин һине яратам", "pron": ""}, {"lang": "Uyg'urcha", "text": "مەن سېنى سۆيىمەن", "pron": ""}, {"lang": "Ukraincha", "text": "Я тебе кохаю", "pron": ""}, {"lang": "Belaruscha", "text": "Я цябе кахаю", "pron": ""}, {"lang": "Chexcha", "text": "Miluji tě", "pron": ""}, {"lang": "Slovakcha", "text": "Ľúbim ťa", "pron": ""}, {"lang": "Slovencha", "text": "Ljubim te", "pron": ""}, {"lang": "Xorvatcha", "text": "Volim te", "pron": ""}, {"lang": "Serbcha", "text": "Волим те", "pron": ""}, {"lang": "Bolgarcha", "text": "Обичам те", "pron": ""}, {"lang": "Makedoncha", "text": "Те сакам", "pron": ""}, {"lang": "Litvacha", "text": "Aš tave myliu", "pron": ""}, {"lang": "Latishcha", "text": "Es tevi mīlu", "pron": ""}, {"lang": "Estoncha", "text": "Ma armastan sind", "pron": ""}, {"lang": "Fincha", "text": "Minä rakastan sinua", "pron": ""}, {"lang": "Vengercha", "text": "Szeretlek", "pron": ""}, {"lang": "Rumincha", "text": "Te iubesc", "pron": ""}, {"lang": "Albancha", "text": "Të dua", "pron": ""}, {"lang": "Daniyacha", "text": "Jeg elsker dig", "pron": ""}, {"lang": "Norvegcha", "text": "Jeg elsker deg", "pron": ""}, {"lang": "Islandcha", "text": "Ég elska þig", "pron": ""}, {"lang": "Irlandcha", "text": "Tá grá agam duit", "pron": ""}, {"lang": "Shotlandcha", "text": "Tha gaol agam ort", "pron": ""}, {"lang": "Uelscha", "text": "Rwy'n dy garu di", "pron": ""}, {"lang": "Baskcha", "text": "Maite zaitut", "pron": ""}, {"lang": "Katalancha", "text": "T'estimo", "pron": ""}, {"lang": "Galisiycha", "text": "Quérote", "pron": ""}, {"lang": "Maltacha", "text": "Inħobbok", "pron": ""}, {"lang": "Afrikaans", "text": "Ek is lief vir jou", "pron": ""}, {"lang": "Idishcha", "text": "איך האָב דיך ליב", "pron": ""}, {"lang": "Esperanto", "text": "Mi amas vin", "pron": ""}, {"lang": "Lotincha", "text": "Ego te amo", "pron": ""}, {"lang": "Armancha", "text": "Ես քեզ սիրում եմ", "pron": ""}, {"lang": "Gruzincha", "text": "მე შენ მიყვარხარ", "pron": ""}, {"lang": "Ivritcha", "text": "אני אוהב אותך", "pron": ""}, {"lang": "Forscha", "text": "دوستت دارم", "pron": ""}, {"lang": "Pushtu", "text": "زه ستا سره مینه لرم", "pron": ""}, {"lang": "Kurdcha", "text": "Ez te hez dikim", "pron": ""}, {"lang": "Urducha", "text": "میں تم سے پیار کرتا ہوں", "pron": ""}, {"lang": "Bengalcha", "text": "আমি তোমাকে ভালোবাসি", "pron": ""}, {"lang": "Panjobcha", "text": "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "pron": ""}, {"lang": "Gujaratcha", "text": "હું તને પ્રેમ કરું છું", "pron": ""}, {"lang": "Maratxcha", "text": "माझं तुझ्यावर प्रेम आहे", "pron": ""}, {"lang": "Tamilcha", "text": "நான் உன்னை காதலிக்கிறேன்", "pron": ""}, {"lang": "Telugucha", "text": "నేను నిన్ను ప్రేమిస్తున్నాను", "pron": ""}, {"lang": "Kannadacha", "text": "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "pron": ""}, {"lang": "Malayalamcha", "text": "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "pron": ""}, {"lang": "Singalcha", "text": "මම ඔයාට ආදරෙයි", "pron": ""}, {"lang": "Nepalcha", "text": "म तिमीलाई माया गर्छु", "pron": ""}, {"lang": "Taycha", "text": "ฉันรักคุณ", "pron": ""}, {"lang": "Laoscha", "text": "ຂ້ອຍຮັກເຈົ້າ", "pron": ""}, {"lang": "Kxmercha", "text": "ខ្ញុំស្រលាញ់អ្នក", "pron": ""}, {"lang": "Birmancha", "text": "ချစ်တယ်", "pron": ""}, {"lang": "Vyetnamcha", "text": "Anh yêu em", "pron": ""}, {"lang": "Indonezcha", "text": "Aku cinta kamu", "pron": ""}, {"lang": "Malaycha", "text": "Saya cintakan awak", "pron": ""}, {"lang": "Yavancha", "text": "Aku tresna kowe", "pron": ""}, {"lang": "Tagalcha", "text": "Mahal kita", "pron": ""}, {"lang": "Sebuancha", "text": "Gihigugma tika", "pron": ""}, {"lang": "Mo'g'ulcha", "text": "Би чамд хайртай", "pron": ""}, {"lang": "Kantoncha", "text": "我鍾意你", "pron": ""}, {"lang": "Suaxili", "text": "Nakupenda", "pron": ""}, {"lang": "Amxarcha", "text": "እወድሃለሁ", "pron": ""}, {"lang": "Somalicha", "text": "Waan ku jeclahay", "pron": ""}, {"lang": "Xausacha", "text": "Ina son ki", "pron": ""}, {"lang": "Yorubacha", "text": "Mo nífẹ̀ẹ́ rẹ", "pron": ""}, {"lang": "Igbocha", "text": "A hụrụ m gị n'anya", "pron": ""}, {"lang": "Zulucha", "text": "Ngiyakuthanda", "pron": ""}, {"lang": "Kxosacha", "text": "Ndiyakuthanda", "pron": ""}, {"lang": "Shonacha", "text": "Ndinokuda", "pron": ""}, {"lang": "Sesotocha", "text": "Ke a o rata", "pron": ""}, {"lang": "Ruandacha", "text": "Ndagukunda", "pron": ""}, {"lang": "Malagasiycha", "text": "Tiako ianao", "pron": ""}, {"lang": "Gaiti kreolchasi", "text": "Mwen renmen ou", "pron": ""}, {"lang": "Gavaycha", "text": "Aloha wau iā ʻoe", "pron": ""}, {"lang": "Maoricha", "text": "Kei te aroha au ki a koe", "pron": ""}]);
+// 100 ta tilning har biri gul ustida bitta yozuv bo'lib ko'rinadi
+particles.forEach((p, i) => { p.word = languages[Math.floor(i / 14) % languages.length].text; });
+document.querySelectorAll('.stat-box .num')[1].textContent = languages.length;
+terminalBody.querySelector('.log-line').textContent = `> ${languages.length} ta til yuklandi`;
+
+// Barg shakli aniq ko'rinishi uchun nuqtalarning bir qismini chetga va o'rtaga yig'amiz
+particles.forEach((p, i) => {
+    if (p.layer === 3) return;
+    p.petalIndex = Math.floor(i / 4) % p.petalCount;
+    const m = Math.floor(i / 4 / p.petalCount) % 10;
+    if (m < 6) p.v = m % 2 ? 1 : -1;
+    else if (m === 6) p.v = 0;
+});
+
+const overlay = document.getElementById('centerOverlay');
+const countEl = document.getElementById('wordCount');
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DURATION = [3, 3.5, 4.5, 125, Infinity];
+const LOGS = [
+    "g'uncha tug'ildi",
+    "poya o'smoqda...",
+    "lotus ochilmoqda...",
+    "so'zlar o'qilmoqda",
+    "natija: sevgi ♥"
+];
+let cx = 0, cy = 0, scale = 1, dpr = 1, rot = 0, open = 0, grow = 0, heart = 0;
+
+function layout() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const top = overlay.getBoundingClientRect().bottom;
+    const bottom = document.querySelector('.main-title').getBoundingClientRect().top;
+    const room = Math.max(bottom - top, 120);
+    scale = Math.min(width / 330, room / 250, 1.7);
+    cx = width / 2;
+    cy = top + room * 0.56;
+}
+window.removeEventListener('resize', resize);
+window.addEventListener('resize', layout);
+
+function log(text, highlight) {
+    const line = document.createElement('div');
+    line.className = 'log-line' + (highlight ? ' highlight' : '');
+    line.textContent = '> ' + text;
+    terminalBody.appendChild(line);
+    while (terminalBody.children.length > 5) terminalBody.firstElementChild.remove();
+}
+
+function showLanguage() {
+    const l = languages[langIndex];
+    overlay.innerHTML = `<div class="lang-phrase" dir="auto">${l.text}</div>
+        <div class="lang-name">${langIndex + 1} / ${languages.length} · ${l.lang}</div><div class="lang-pronounce">${l.pron}</div>`;
+}
+
+function setStage(n) {
+    stage = n;
+    stageTime = 0;
+    langTimer = 0;
+    navBtns.forEach((b, i) => b.classList.toggle('active', i === n));
+    if (n === 0) { wordCounter = 0; open = 0; grow = 0; heart = 0; }
+    if (n === 4) {
+        overlay.innerHTML = `<div class="final-quote">Qaysi tilda aytilsa ham, ma'nosi bitta:<br><b>men seni sevaman</b> ♥</div>`;
+    } else if (n === 3) {
+        langIndex = 0;
+        showLanguage();
+    } else {
+        overlay.innerHTML = '';
+    }
+    log(LOGS[n], n >= 3);
+}
+
+// Zarrachaning gul (yoki yurak) ustidagi nishon nuqtasi
+function target(p, i) {
+    let x, y, z;
+    const rise = (1 - grow) * 90;
+    if (p.layer === 3) {
+        const r = Math.sqrt(p.u) * (8 + 18 * open);
+        const a = p.v * Math.PI;
+        x = Math.cos(a) * r; z = Math.sin(a) * r; y = -22 - 14 * (1 - open) + rise;
+    } else {
+        const L = p.layer;
+        const a = p.petalIndex / p.petalCount * Math.PI * 2 + L * 0.37;
+        const len = 82 + L * 26;
+        const tilt = 0.08 + L * 0.05 + open * (0.32 + L * 0.42);
+        const s = Math.sin(Math.PI * Math.pow(p.u, 0.8));
+        const r = len * p.u * Math.sin(tilt) + s * len * 0.22 * (1 - open);
+        const h = len * p.u * Math.cos(tilt) + len * 0.22 * p.u * p.u * p.u * open;
+        const w = s * (22 + L * 6) * p.v * (0.5 + 0.5 * open);
+        x = Math.cos(a) * r - Math.sin(a) * w;
+        z = Math.sin(a) * r + Math.cos(a) * w;
+        y = -h + rise + Math.abs(p.v) * s * -7;
+    }
+    // aylantirish va biroz tepadan qarash
+    const c = Math.cos(rot), s2 = Math.sin(rot);
+    const x1 = x * c - z * s2, z1 = x * s2 + z * c;
+    const y2 = y * 0.9 + z1 * 0.42, z2 = z1 * 0.9 - y * 0.42;
+
+    if (heart > 0.001) {
+        const t = (i / NUM_PARTICLES) * Math.PI * 2 * 7;
+        const fill = 0.55 + 0.45 * Math.sqrt(p.u);
+        const beat = 1 + 0.05 * Math.pow(Math.max(0, Math.sin(stageTime * 4)), 6);
+        const k = 7.6 * fill * beat;
+        const hx = 16 * Math.pow(Math.sin(t), 3) * k;
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * k - 20;
+        return [x1 + (hx - x1) * heart, y2 + (hy - y2) * heart, z2 * (1 - heart)];
+    }
+    return [x1, y2, z2];
+}
+
+function drawPads(time) {
+    ctx.globalCompositeOperation = 'source-over';
+    pads.forEach((pad, i) => {
+        ctx.save();
+        ctx.translate(cx + pad.x * scale, cy + (pad.y * 0.6 + Math.sin(time + i) * 3) * scale);
+        ctx.scale(scale, scale * 0.34);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, pad.r, pad.angle + 0.25, pad.angle + Math.PI * 2 - 0.25);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(24, 92, 72, 0.42)';
+        ctx.strokeStyle = 'rgba(90, 210, 160, 0.4)';
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    });
+}
+
+function drawStem() {
+    if (grow <= 0.01 || heart > 0.99) return;
+    const base = cy + 120 * scale;
+    const tip = cy + ((1 - grow) * 90) * 0.9 * scale;
+    ctx.beginPath();
+    ctx.moveTo(cx, base);
+    ctx.quadraticCurveTo(cx - 22 * scale, (base + tip) / 2, cx, tip);
+    ctx.strokeStyle = `rgba(80, 200, 140, ${0.75 * (1 - heart)})`;
+    ctx.lineWidth = 5 * scale;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+}
+
+// Gulbarglarning o'zi: orqadagisi avval chiziladi
+function drawPetals() {
+    const alpha = 1 - heart;
+    if (alpha < 0.02) return;
+    const list = [];
+    for (let L = 0; L < 3; L++) {
+        const n = 6 + L * 3;
+        for (let k = 0; k < n; k++) {
+            const pts = [];
+            for (let j = 0; j <= 24; j++) {
+                const right = j <= 12;
+                const u = right ? j / 12 : (24 - j) / 12;
+                pts.push(target({ layer: L, petalIndex: k, petalCount: n, u, v: right ? 1 : -1 }, 0));
+            }
+            list.push({ L, pts, z: pts.reduce((a, q) => a + q[2], 0) / pts.length });
+        }
+    }
+    list.sort((a, b) => b.z - a.z);
+    const heartNow = heart;
+    list.forEach(({ L, pts }) => {
+        ctx.beginPath();
+        pts.forEach(([x, y, z]) => {
+            const f = 600 / (600 + z);
+            ctx.lineTo(cx + x * f * scale, cy + y * f * scale);
+        });
+        ctx.closePath();
+        ctx.fillStyle = `hsla(${332 - L * 9}, 85%, ${62 - L * 11}%, ${0.62 * (1 - heartNow)})`;
+        ctx.strokeStyle = `hsla(${335 - L * 7}, 100%, 82%, ${0.75 * (1 - heartNow)})`;
+        ctx.lineWidth = 1;
+        ctx.fill();
+        ctx.stroke();
+    });
+}
+
+// 100 ta yozuvning hammasi gul ortida tartibli jadval bo'lib turadi
+let wall = 0;
+function drawWall() {
+    if (wall < 0.02) return;
+    const top = overlay.offsetTop + overlay.offsetHeight + 8;
+    const bottom = document.querySelector('.stats-row').getBoundingClientRect().top - 8;
+    const cols = width < 600 ? 4 : width < 1000 ? 5 : 10;
+    const rows = Math.ceil(languages.length / cols);
+    const colW = width / cols, rowH = (bottom - top) / rows;
+    const size = Math.max(7, Math.min(14, rowH * 0.8));
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.textAlign = 'center';
+    ctx.font = `${size}px sans-serif`;
+    languages.forEach((l, i) => {
+        const active = stage === 3 && i === langIndex;
+        ctx.fillStyle = active ? '#ffffff' : `rgba(255, 140, 195, ${0.55 * wall})`;
+        ctx.fillText(l.text, colW * (i % cols + 0.5), top + rowH * (Math.floor(i / cols) + 0.8), colW - 6);
+    });
+}
+
+let last = null;
+function frame(now) {
+    const dt = last === null ? 0.016 : Math.min((now - last) / 1000, 0.05);
+    last = now;
+    const time = now / 1000;
+    stageTime += dt;
+    if (stageTime > DURATION[stage]) setStage(stage + 1);
+
+    const ease = 1 - Math.exp(-dt * 1.8);
+    grow += ((stage >= 1 ? 1 : 0) - grow) * ease;
+    open += ((stage >= 2 ? 1 : 0) - open) * ease;
+    heart += ((stage === 4 ? 1 : 0) - heart) * ease;
+    if (!reduced) rot += dt * 0.22;
+
+    const goal = [220, 520, 960, NUM_PARTICLES, NUM_PARTICLES][stage];
+    if (wordCounter < goal) wordCounter = Math.min(goal, wordCounter + dt * 260);
+    countEl.textContent = Math.floor(wordCounter);
+
+    if (stage === 3) {
+        langTimer += dt;
+        if (langTimer > 1.2) {
+            langTimer = 0;
+            langIndex = (langIndex + 1) % languages.length;
+            showLanguage();
+            log(languages[langIndex].lang + ': o\'qildi');
+        }
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, width, height);
+    drawPads(time);
+    wall += ((stage >= 2 ? 1 : 0) - wall) * ease;
+    drawWall();
+    drawStem();
+    const h = heart; heart = 0;
+    const petals = () => drawPetals();
+    if (h < 0.98) { ctx.globalAlpha = 1 - h; petals(); ctx.globalAlpha = 1; }
+    heart = h;
+
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.textAlign = 'center';
+    ctx.font = `${Math.max(8, 9 * scale)}px sans-serif`;
+    particles.forEach((p, i) => {
+        let [tx, ty, tz] = target(p, i);
+        const k = 1 - Math.pow(1 - p.speed * 2, dt * 60);
+        p.x += (tx - p.x) * k;
+        p.y += (ty - p.y) * k;
+        p.z += (tz - p.z) * k;
+        const f = 600 / (600 + p.z);
+        const sx = cx + p.x * f * scale;
+        const sy = cy + p.y * f * scale;
+        let color;
+        if (p.layer === 3 && heart < 0.5) color = `hsla(45, 100%, 60%, 0.3)`;
+        else color = `hsla(${332 - p.layer * 9}, 100%, ${78 - p.u * 26}%, ${0.45 + 0.35 * p.u})`;
+        ctx.fillStyle = color;
+        {
+            const d = p.size * f * scale * 1.6;
+            ctx.fillRect(sx - d / 2, sy - d / 2, d, d);
+        }
+    });
+    requestAnimationFrame(frame);
+}
+
+overlay.style.marginTop = '0';
+overlay.style.marginBottom = 'auto';
+layout();
+log(LOGS[0]);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
